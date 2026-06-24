@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("admins")
+}
+
+model Employee {
+  id             Int             @id @default(autoincrement())
+  ein            String          @unique
+  name           String
+  designation    String
+  status         String          @default("active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  bookingMembers BookingMember[]
+
+  @@map("employees")
+}
+
+model Booking {
+  id                 Int             @id @default(autoincrement())
+  reason             String
+  leaveTime          DateTime        @map("leave_time")
+  expectedReturnTime DateTime        @map("expected_return_time")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  members            BookingMember[]
+
+  @@map("bookings")
+}
+
+model BookingMember {
+  id                     Int       @id @default(autoincrement())
+  bookingId              Int       @map("booking_id")
+  employeeId             Int       @map("employee_id")
+  actualReturnTime       DateTime? @map("actual_return_time")
+  outsideDurationMinutes Int?      @map("outside_duration_minutes")
+  lateDurationMinutes    Int?      @map("late_duration_minutes")
+  status                 String    @default("scheduled")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  booking                Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  employee               Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, employeeId])
+  @@map("booking_members")
+}
